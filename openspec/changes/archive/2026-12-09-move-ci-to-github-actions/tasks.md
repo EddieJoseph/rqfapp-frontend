@@ -31,7 +31,7 @@
 - [x] 4.2 Set the package visibility to **Public** under the profile's Packages, Package settings, Change visibility. This one-way step is manual. Add it to the README section as a one-time setup step. Verify: `docker logout ghcr.io` followed by `docker pull ghcr.io/eddiejoseph/rqfapp-frontend:latest` works without credentials.
 - [x] 4.3 Run the release workflow once for the first release (version chosen at that time, see design "Open Questions"). Verify: `package.json` and `package-lock.json` on `master` have the version, the tag, commit and GitHub Release exist, `docker pull ghcr.io/eddiejoseph/rqfapp-frontend:<version>` works anonymously, `latest` still points to the newest master build, and no `ci.yml` run was started by the release commit.
 - [x] 4.4 Verify the cutover precondition: compare `docker inspect` of the released GHCR image with the last Docker Hub image (exposed port, command, env), and repeat the deep-link check from 1.4 against the GHCR image. Verify: no differences other than labels, and the deep link returns 200 with `/app/static/...` references.
-- [ ] 4.5 Tell the owner of the cluster config change that the release is ready, together with the image reference `ghcr.io/eddiejoseph/rqfapp-frontend` and the version. Verify: the cluster config change references both values.
+- [x] 4.5 Tell the owner of the cluster config change that the release is ready, together with the image reference `ghcr.io/eddiejoseph/rqfapp-frontend` and the version. Verify: the cluster config change references both values.
 
 ## Workflow follow-up
 
