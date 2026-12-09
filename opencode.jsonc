@@ -1,0 +1,141 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "permissions": [
+    // ── 1. Protect the files that decide what the allowed commands run ─────
+    //    "npm run build" / "npm test" are only safe to auto-allow if the agent
+    //    can't silently rewrite the scripts or the dependency list behind them.
+    { "action": "edit", "resource": "package.json",        "effect": "ask" },
+    { "action": "edit", "resource": "*/package.json",      "effect": "ask" },
+    { "action": "edit", "resource": "package-lock.json",   "effect": "ask" },
+    { "action": "edit", "resource": "*/package-lock.json", "effect": "ask" },
+    { "action": "edit", "resource": "*.npmrc",             "effect": "ask" }, // can set registry, script-shell, tokens
+    { "action": "read", "resource": "*.npmrc",             "effect": "ask" }, // may contain auth tokens
+    { "action": "edit", "resource": "node_modules/*",      "effect": "ask" }, // never patch dependencies in place
+    { "action": "edit", "resource": "*/node_modules/*",    "effect": "ask" },
+
+    // ── 2. Build, test, dev server (npm scripts from package.json) ─────────
+    //    Tests run in watch mode by default and never exit. Use:
+    //      npm test -- --watchAll=false
+    //      npm test -- --watchAll=false --coverage
+    { "action": "shell", "resource": "npm test *",      "effect": "allow" },
+    { "action": "shell", "resource": "npm t *",         "effect": "allow" },
+    { "action": "shell", "resource": "npm run test *",  "effect": "allow" },
+    { "action": "shell", "resource": "npm run build *", "effect": "allow" }, // writes to ./build
+    { "action": "shell", "resource": "npm start *",     "effect": "allow" }, // dev server on :3000, run in background
+    { "action": "shell", "resource": "npm run start *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run",         "effect": "allow" }, // lists the scripts
+
+    // ── 3. Lint with the project's own ESLint (ships with react-scripts) ───
+    { "action": "shell", "resource": "npx eslint *",              "effect": "allow" },
+    { "action": "shell", "resource": "npx --no-install eslint *", "effect": "allow" },
+
+    // ── 4. Read-only npm inspection ────────────────────────────────────────
+    { "action": "shell", "resource": "npm ls *",       "effect": "allow" },
+    { "action": "shell", "resource": "npm list *",     "effect": "allow" },
+    { "action": "shell", "resource": "npm explain *",  "effect": "allow" },
+    { "action": "shell", "resource": "npm why *",      "effect": "allow" },
+    { "action": "shell", "resource": "npm outdated *", "effect": "allow" },
+    { "action": "shell", "resource": "npm view *",     "effect": "allow" },
+    { "action": "shell", "resource": "npm info *",     "effect": "allow" },
+    { "action": "shell", "resource": "npm audit *",    "effect": "allow" },
+    { "action": "shell", "resource": "npm pkg get *",  "effect": "allow" },
+    { "action": "shell", "resource": "node -v",        "effect": "allow" },
+    { "action": "shell", "resource": "npm -v",         "effect": "allow" },
+    { "action": "shell", "resource": "npx --version",  "effect": "allow" },
+
+    // ── 5. PowerShell helpers for the dev server (read-only) ───────────────
+    { "action": "shell", "resource": "Get-Process *",          "effect": "allow" },
+    { "action": "shell", "resource": "Get-NetTCPConnection *", "effect": "allow" },
+
+    // ── 6. Flags that turn the commands above into something else → ask ────
+    { "action": "shell", "resource": "npm *--script-shell*",  "effect": "ask" }, // runs scripts with any program
+    { "action": "shell", "resource": "npm *--node-options*",  "effect": "ask" }, // --require arbitrary code
+    { "action": "shell", "resource": "npm *--prefix*",        "effect": "ask" }, // runs another project's scripts
+    { "action": "shell", "resource": "npm *--userconfig*",    "effect": "ask" },
+    { "action": "shell", "resource": "npm *--globalconfig*",  "effect": "ask" },
+    { "action": "shell", "resource": "npm audit *fix*",       "effect": "ask" }, // rewrites dependencies
+    { "action": "shell", "resource": "npx *eslint *--rulesdir*",    "effect": "ask" }, // loads JS from a path
+    { "action": "shell", "resource": "npx *eslint *--resolve-plugins-relative-to*", "effect": "ask" },
+    { "action": "shell", "resource": "npx *eslint *-c *",           "effect": "ask" }, // config from elsewhere
+    { "action": "shell", "resource": "npx *eslint *--config*",      "effect": "ask" },
+    { "action": "shell", "resource": "npx *eslint *-f *",           "effect": "ask" }, // formatter = JS module
+    { "action": "shell", "resource": "npx *eslint *--format*",      "effect": "ask" },
+    { "action": "shell", "resource": "npx *eslint *-o *",           "effect": "ask" }, // writes a file anywhere
+    { "action": "shell", "resource": "npx *eslint *--output-file*", "effect": "ask" },
+
+    // ── 7. Still ask (listed for clarity; the global baseline already asks) ─
+    //    These download packages and run their install scripts.
+    { "action": "shell", "resource": "npm install *", "effect": "ask" },
+    { "action": "shell", "resource": "npm i *",       "effect": "ask" },
+    { "action": "shell", "resource": "npm ci *",      "effect": "ask" },
+    { "action": "shell", "resource": "npm update *",  "effect": "ask" },
+    { "action": "shell", "resource": "npm uninstall *", "effect": "ask" },
+
+    // ── 8. Never from the agent ────────────────────────────────────────────
+    { "action": "shell", "resource": "npm run eject *", "effect": "deny" }, // one-way, can't be undone
+    { "action": "shell", "resource": "npm publish *",   "effect": "deny" },
+    { "action": "shell", "resource": "npm unpublish *", "effect": "deny" },
+    { "action": "shell", "resource": "npm token *",     "effect": "deny" },
+    { "action": "shell", "resource": "npm login *",     "effect": "deny" },
+    { "action": "shell", "resource": "npm adduser *",   "effect": "deny" },
+
+    // ═══ 9. Shell: local git workflow ═══════════════════════════════════════
+    { "action": "shell", "resource": "git add *",           "effect": "allow" },
+    { "action": "shell", "resource": "git commit *",        "effect": "allow" },
+    { "action": "shell", "resource": "git switch *",        "effect": "allow" },
+    { "action": "shell", "resource": "git checkout -b *",   "effect": "allow" },
+    { "action": "shell", "resource": "git branch *",        "effect": "allow" },
+    { "action": "shell", "resource": "git stash",           "effect": "allow" },
+    { "action": "shell", "resource": "git stash push *",    "effect": "allow" },
+    { "action": "shell", "resource": "git stash pop*",      "effect": "allow" },
+    { "action": "shell", "resource": "git stash apply*",    "effect": "allow" },
+    { "action": "shell", "resource": "git stash show*",     "effect": "allow" },
+    { "action": "shell", "resource": "git mv *",            "effect": "allow" },
+    { "action": "shell", "resource": "git rm *",            "effect": "allow" },
+    { "action": "shell", "resource": "git merge *",         "effect": "allow" },
+    { "action": "shell", "resource": "git cherry-pick *",   "effect": "allow" },
+    { "action": "shell", "resource": "git revert *",        "effect": "allow" },
+    { "action": "shell", "resource": "git reset *",         "effect": "allow" },
+    { "action": "shell", "resource": "git fetch*",          "effect": "allow" },
+    { "action": "shell", "resource": "git tag *",           "effect": "allow" },
+    { "action": "shell", "resource": "git config --get *",  "effect": "allow" },
+    { "action": "shell", "resource": "git config --list*",  "effect": "allow" },
+    { "action": "shell", "resource": "git restore --staged *", "effect": "allow" },
+
+    // Git exceptions → ask (discards work, rewrites history, or deletes)
+    { "action": "shell", "resource": "git reset *--hard*",       "effect": "ask" },
+    { "action": "shell", "resource": "git reset *--merge*",      "effect": "ask" },
+    { "action": "shell", "resource": "git reset *--keep*",       "effect": "ask" },
+    { "action": "shell", "resource": "git restore --staged *-W*",       "effect": "ask" },
+    { "action": "shell", "resource": "git restore --staged *--worktree*", "effect": "ask" },
+    { "action": "shell", "resource": "git branch *-D*",          "effect": "ask" },
+    { "action": "shell", "resource": "git branch *-f*",          "effect": "ask" },
+    { "action": "shell", "resource": "git branch *--force*",     "effect": "ask" },
+    { "action": "shell", "resource": "git branch *-m*",          "effect": "ask" },
+    { "action": "shell", "resource": "git branch *-M*",          "effect": "ask" },
+    { "action": "shell", "resource": "git tag *-d*",             "effect": "ask" },
+    { "action": "shell", "resource": "git tag *-f*",             "effect": "ask" },
+    { "action": "shell", "resource": "git stash *drop*",         "effect": "ask" },
+    { "action": "shell", "resource": "git stash *clear*",        "effect": "ask" },
+    { "action": "shell", "resource": "git commit *--no-verify*", "effect": "ask" },
+    { "action": "shell", "resource": "git fetch *--prune*",      "effect": "ask" },
+    { "action": "shell", "resource": "git switch *--discard-changes*", "effect": "ask" },
+    { "action": "shell", "resource": "git switch *-f*",          "effect": "ask" },
+    { "action": "shell", "resource": "git switch *-C*",          "effect": "ask" },
+
+     //Docs for this stack, without a prompt each time (global default: ask):
+     { "action": "webfetch", "resource": "https://create-react-app.dev/*",       "effect": "allow" },
+     { "action": "webfetch", "resource": "https://legacy.reactjs.org/*",         "effect": "allow" },
+     { "action": "webfetch", "resource": "https://react.dev/*",                  "effect": "allow" },
+     { "action": "webfetch", "resource": "https://v5.reactrouter.com/*",         "effect": "allow" },
+     { "action": "webfetch", "resource": "https://redux.js.org/*",               "effect": "allow" },
+     { "action": "webfetch", "resource": "https://react-redux.js.org/*",         "effect": "allow" },
+     { "action": "webfetch", "resource": "https://materializecss.com/*",         "effect": "allow" },
+     { "action": "webfetch", "resource": "https://react-materialize.github.io/*", "effect": "allow" },
+     { "action": "webfetch", "resource": "https://stomp-js.github.io/*",         "effect": "allow" },
+     { "action": "webfetch", "resource": "https://www.jqwidgets.com/*",          "effect": "allow" },
+     { "action": "webfetch", "resource": "https://jestjs.io/*",                  "effect": "allow" },
+     { "action": "webfetch", "resource": "https://developer.mozilla.org/*",      "effect": "allow" }
+  ]
+}
