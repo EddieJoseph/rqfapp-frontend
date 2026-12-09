@@ -1,3 +1,17 @@
 .git
+.github
+.idea
+openspec
 node_modules
 build
+public/fotos
+cert
+certs
+*.pem
+*.p12
+*.cer
+.env.local
+.env.*.local
+npm-debug.log*
+opencode.jsonc
+README.md

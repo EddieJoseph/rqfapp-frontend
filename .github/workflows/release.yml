@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as MAJOR.MINOR.PATCH without prefix (for example 1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/eddiejoseph/rqfapp-frontend
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Require master
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Releases can only be started from master, not from $GITHUB_REF"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Validate version
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "::error::Version '$VERSION' is not of the form MAJOR.MINOR.PATCH (no prefix, no suffix)"
+            exit 1
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$VERSION")" ]; then
+            echo "::error::Tag '$VERSION' already exists"
+            exit 1
+          fi
+
+      - name: Set version in package.json and package-lock.json
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          for expr in 'require("./package.json").version' 'require("./package-lock.json").version' 'require("./package-lock.json").packages[""].version'; do
+            actual="$(node -p "$expr")"
+            if [ "$actual" != "$VERSION" ]; then
+              echo "::error::$expr is '$actual' after update, expected '$VERSION'"
+              exit 1
+            fi
+          done
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build image (npm ci and production build, nothing is pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet package.json package-lock.json; then
+            git add package.json package-lock.json
+            git commit -m "Released $VERSION"
+          fi
+          git tag "$VERSION"
+          git push --atomic origin HEAD:master "refs/tags/$VERSION"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: type=raw,value=${{ inputs.version }}
+
+      - name: Push image (served from the layer cache of the first build)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$VERSION" --title "$VERSION" --generate-notes --verify-tag
