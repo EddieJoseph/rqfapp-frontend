@@ -24,7 +24,8 @@ $ErrorActionPreference = 'Stop'
 #   $protectedNames:   wildcard patterns matched against every path segment.
 $protectedFolders = @('.git', '.github', '.opencode', 'scripts', 'node_modules')
 $protectedNames = @('opencode.json*', '.env*', '*.pem', '*.key', '*.pfx', '*.p12', '*.npmrc',
-    'package.json', 'package-lock.json', '.eslintrc*', '.babelrc*', 'babel.config.*')
+    'package.json', 'package-lock.json', '.eslintrc*', '.babelrc*', 'babel.config.*',
+    'vite.config.*', 'eslint.config.*')
 
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)).TrimEnd('\')
 $rootPrefix = $root + '\'

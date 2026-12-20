@@ -46,16 +46,16 @@
 
 ## 7. Linting, tests and agent configuration
 
-- [ ] 7.1 Add ESLint 9 with `eslint.config.js` (`@eslint/js`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, browser globals) as devDependencies (needs approval), and set rules the current code violates to `warn`. Remove the `eslintConfig` block from `package.json`. Verify that `npx --no-install eslint src` runs and exits with code 0
-- [ ] 7.2 Add Vitest as a devDependency (needs approval) and set `"test": "vitest run --passWithNoTests"`. Verify `npm test` exits with code 0 and doesn't start watch mode
-- [ ] 7.3 Add ask-on-edit rules for `vite.config.*` and `eslint.config.*` to `opencode.jsonc` and the same names to `$protectedNames` in `scripts/fs.ps1`, and update the `react-scripts` comment (both files need approval). Verify `./scripts/fs.ps1 rm ./vite.config.js` is refused
-- [ ] 7.4 Update the command table and the test and lint commands in `AGENTS.md` and `README.md`. Verify every documented command runs as written
+- [x] 7.1 Add ESLint 9 with `eslint.config.js` (`@eslint/js`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, browser globals) as devDependencies (needs approval), and set rules the current code violates to `warn`. Remove the `eslintConfig` block from `package.json`. Verify that `npx --no-install eslint src` runs and exits with code 0
+- [x] 7.2 Add Vitest as a devDependency (needs approval) and set `"test": "vitest run --passWithNoTests"`. Verify `npm test` exits with code 0 and doesn't start watch mode
+- [x] 7.3 Add ask-on-edit rules for `vite.config.*` and `eslint.config.*` to `opencode.jsonc` and the same names to `$protectedNames` in `scripts/fs.ps1`, and update the `react-scripts` comment (both files need approval). Verify `./scripts/fs.ps1 rm ./vite.config.js` is refused
+- [x] 7.4 Update the command table and the test and lint commands in `AGENTS.md` and `README.md`. Verify every documented command runs as written
 
 ## 8. Integration check
 
 - [ ] 8.1 Repeat the request recording from 1.2 on the new build and compare it with the baseline per flow (method, URL, `Authorization` header, body). Verify there are no differences apart from timing headers
 - [ ] 8.2 Verify that a session from the old build survives the switch: log in on the baseline build, then open the new build in the same browser, and the leader is still logged in
-- [ ] 8.3 Run `npm ci --dry-run`, `npm run build`, `npx --no-install eslint src`, `npm test` and `docker build -t qualitool-frontend:test .`, and verify that all of them succeed
+- [x] 8.3 Run `npm ci --dry-run`, `npm run build`, `npx --no-install eslint src`, `npm test` and `docker build -t qualitool-frontend:test .`, and verify that all of them succeed
 - [ ] 8.4 Remove `tmp/modernize-frontend-stack/` with `./scripts/fs.ps1 rm ./tmp/modernize-frontend-stack -Recurse` and verify that it is gone
 
 ## Workflow follow-up

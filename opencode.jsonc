@@ -17,6 +17,8 @@
     { "action": "edit", "resource": "*.eslintrc*",         "effect": "ask" },
     { "action": "edit", "resource": "*.babelrc*",          "effect": "ask" },
     { "action": "edit", "resource": "*babel.config.*",     "effect": "ask" },
+    { "action": "edit", "resource": "*vite.config.*",      "effect": "ask" },
+    { "action": "edit", "resource": "*eslint.config.*",    "effect": "ask" },
     // CI runs with a token that can push images to GHCR
     { "action": "edit", "resource": ".github/workflows/*", "effect": "ask" },
 
@@ -51,7 +53,7 @@
     { "action": "shell", "resource": "npm run start *", "effect": "allow" },
     { "action": "shell", "resource": "npm run",         "effect": "allow" }, // lists the scripts
 
-    // ── 3. Lint with the project's own ESLint (ships with react-scripts) ───
+    // ── 3. Lint with the project's own ESLint (a devDependency, config in eslint.config.mjs) ───
     //    Only with --no-install: plain "npx eslint" would download eslint from the registry
     //    if it is missing locally, so it keeps asking.
     { "action": "shell", "resource": "npx --no-install eslint *", "effect": "allow" },

@@ -16,8 +16,8 @@ Qualitool is the React frontend for assessing participants of Scout (Pfadi) trai
 - Dev server: `npm start` (`http://localhost:3000/app/`, no browser is opened). It never exits, so start it as a background shell command. If port 3000 is taken, Vite uses the next free port.
 - Preview of the production build: `npm run preview` (never exits either).
 - Production build: `npm run build` (writes `build/`, gitignored).
-- Tests: `npm test -- --watchAll=false` (add `--passWithNoTests` while there are none, and `--coverage` if you need it). Plain `npm test` starts watch mode and never exits.
-- Lint: `npx --no-install eslint src` (the project's own ESLint from `react-scripts`; the config is the `eslintConfig` block in `package.json`).
+- Tests: `npm test` (Vitest, `vitest run --passWithNoTests`). It runs once and exits. Test files are `*.test.js(x)` or `*.spec.js(x)`; there are none yet.
+- Lint: `npx --no-install eslint src` (ESLint 9, config in `eslint.config.mjs`). Rules the current code violates are warnings, so it exits with 0.
 - Lockfile check, same as CI: `npm ci --dry-run`. It changes nothing.
 - Image build, same as CI: `docker build -t qualitool-frontend:test .` (runs `npm ci` and `npm run build` inside the image).
 - Never run `npm run eject`. It is denied.
@@ -35,7 +35,7 @@ How to call commands so they match:
 - One purpose per call. The call is split into its parts and the strictest part wins, so one asking command in a chain makes the whole call ask. Don't mix an allowed and an asking command.
 - Write scratch output into `tmp/<topic>/` with forward slashes (`npm run build > tmp/my-change/build.log 2>&1`). Don't use `$env:TEMP` or other folders outside the repository; paths outside the project ask.
 - Start scripts with `./scripts/...` (forward slash, relative path).
-- Delete, copy and move files only with `./scripts/fs.ps1 rm|cp|mv <./path>...` (`-Recurse`, `-Force`). Paths must start with `./` and stay in the project. The script refuses `.git`, `.github`, `.opencode`, `scripts`, `node_modules`, `opencode.json*`, `package.json`, `package-lock.json`, `.npmrc`, `.eslintrc*`, `.babelrc*`, `babel.config.*`, `.env*` and key files. These are the same files that `opencode.jsonc` protects with an edit prompt. Keep the list (`$protectedFolders` / `$protectedNames` in the script) and the rules in sync.
+- Delete, copy and move files only with `./scripts/fs.ps1 rm|cp|mv <./path>...` (`-Recurse`, `-Force`). Paths must start with `./` and stay in the project. The script refuses `.git`, `.github`, `.opencode`, `scripts`, `node_modules`, `opencode.json*`, `package.json`, `package-lock.json`, `.npmrc`, `.eslintrc*`, `.babelrc*`, `babel.config.*`, `vite.config.*`, `eslint.config.*`, `.env*` and key files. These are the same files that `opencode.jsonc` protects with an edit prompt. Keep the list (`$protectedFolders` / `$protectedNames` in the script) and the rules in sync.
 - Reduce output with `Select-String` or `Select-Object -First/-Last n`. `Where-Object` and `ForEach-Object` aren't allowed, so avoid them.
 - Use `npx --no-install eslint ...`. Plain `npx eslint` asks, because it may download a package.
 
@@ -57,7 +57,7 @@ Allowed without approval (project `opencode.jsonc` plus global config; if you ch
 | Web | `webfetch` of the official docs for React, React Router v5, Redux, Materialize, react-select, Jest, MDN, Node, npm, ESLint, webpack, Babel, Testing Library, caniuse and Docker. Other sites ask. `websearch` is allowed |
 | Backend repo | `read` of everything in `../rqfapp-backend` except secrets: `personaldata.sql`, `cert/`, `static/`, `*.env`, `qualitool.conf`, `application-local.yml`, `application-dev.yml`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.cer` ask |
 
-Still asking on purpose: `npm install`/`ci`/`update`, `npx` without `--no-install`, `Stop-Process`, `Start-Process`, `docker run`, `git push`, anything outside the project, and edits of `package.json`, `package-lock.json`, `.npmrc`, `node_modules/`, `.eslintrc*`, `.babelrc*`, `babel.config.*`, `.github/workflows/`, `scripts/` and `opencode.jsonc`.
+Still asking on purpose: `npm install`/`ci`/`update`, `npx` without `--no-install`, `Stop-Process`, `Start-Process`, `docker run`, `git push`, anything outside the project, and edits of `package.json`, `package-lock.json`, `.npmrc`, `node_modules/`, `.eslintrc*`, `.babelrc*`, `babel.config.*`, `vite.config.*`, `eslint.config.*`, `.github/workflows/`, `scripts/` and `opencode.jsonc`.
 
 ### tmp/ scratch folder
 

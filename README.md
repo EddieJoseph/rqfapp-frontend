@@ -4,6 +4,8 @@ The app is built with [Vite](https://vite.dev/). Run these in the project direct
 
 - `npm start` starts the dev server at [http://localhost:3000/app/](http://localhost:3000/app/). It doesn't open a browser, and the page reloads when you edit a file.
 - `npm run build` builds the app for production into `build/` (assets under `build/static/`, served under `/app`).
+- `npm test` runs the tests once with Vitest and exits (there are no tests yet).
+- `npx --no-install eslint src` lints the sources with ESLint 9 (`eslint.config.mjs`).
 - `npm run preview` serves the production build from `build/` locally.
 
 ## Build and release
