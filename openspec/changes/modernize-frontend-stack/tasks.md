@@ -2,15 +2,15 @@
 
 ## 1. Baseline
 
-- [ ] 1.1 Record the current state on `master`: save the full `npm audit` summary and the `npm ls --depth=0` output to `tmp/modernize-frontend-stack/baseline-audit.txt` and `baseline-ls.txt`, and verify both files exist
+- [x] 1.1 Record the current state on `master`: save the full `npm audit` summary and the `npm ls --depth=0` output to `tmp/modernize-frontend-stack/baseline-audit.txt` and `baseline-ls.txt`, and verify both files exist
 - [ ] 1.2 With the backend running locally in its `dev` profile and a temporary, uncommitted `baseurl` change in `src/reducers/config.js` and `src/App.js`, record the requests of every flow listed in `specs/backend-api-contract` (login, overview, person page with polling, set a criterion, add/star/delete an observation, add/delete user, person, group, logout) as HAR exports outside the repository. Verify there is one HAR file per flow and no real personal data is in `tmp/`
 - [ ] 1.3 Take baseline screenshots of login, overview, person page (with criteria and observations), settings, user/person/group settings, at desktop width and at mobile width (including the open sidenav), and verify each page has a desktop and a mobile screenshot
 
 ## 2. Runtime image
 
-- [ ] 2.1 Look up the current stable nginx line on Docker Hub and change the runtime stage in `Dockerfile` to `nginx:<major>.<minor>-alpine`, leaving `COPY nginx.conf`, `EXPOSE 80` and `CMD` unchanged. Verify with `docker build -t qualitool-frontend:test .`
-- [ ] 2.2 Verify the deep-link scenario of `specs/container-image-delivery` against the built image: a request for `/person/1` with `Host: rqfapp.ch` returns `index.html`, and its script references start with `/app/static/` (a person has to approve the `docker run` for this)
-- [ ] 2.3 Update the image section of `README.md` (nginx release and the rule that the tag is pinned to a minor version) and verify it names the same tag as the `Dockerfile`
+- [x] 2.1 Look up the current stable nginx line on Docker Hub and change the runtime stage in `Dockerfile` to `nginx:<major>.<minor>-alpine`, leaving `COPY nginx.conf`, `EXPOSE 80` and `CMD` unchanged. Verify with `docker build -t qualitool-frontend:test .`
+- [x] 2.2 Verify the deep-link scenario of `specs/container-image-delivery` against the built image: a request for `/person/1` with `Host: rqfapp.ch` returns `index.html`, and its script references start with `/app/static/` (a person has to approve the `docker run` for this)
+- [x] 2.3 Update the image section of `README.md` (nginx release and the rule that the tag is pinned to a minor version) and verify it names the same tag as the `Dockerfile`
 
 ## 3. Dependency cleanup and axios
 

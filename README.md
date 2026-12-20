@@ -2,7 +2,7 @@
 
 ### Image
 
-The container image is built with `docker build .` from the `Dockerfile`. The build stage runs on Node 26 (`node:26-alpine`) and the runtime stage is nginx, as before. The production build of the app (`npm run build`) runs inside the image build.
+The container image is built with `docker build .` from the `Dockerfile`. The build stage runs on Node 26 (`node:26-alpine`) and the runtime stage is `nginx:1.30-alpine` (the current stable nginx line). The tag is pinned to a minor version: it picks up patch releases when the image is rebuilt, and moving to a new minor version is a deliberate change in the `Dockerfile`. The production build of the app (`npm run build`) runs inside the image build.
 
 - Dependencies are installed with `npm ci`, exactly as recorded in `package-lock.json`. The build fails if the lockfile doesn't match `package.json`. After changing dependencies, check `npm ci --dry-run` before you commit.
 - Don't pass `CI` into the Docker build (neither as a build arg nor as an environment variable). With `CI=true`, `react-scripts build` treats compiler warnings as errors, and the current code has warnings.
