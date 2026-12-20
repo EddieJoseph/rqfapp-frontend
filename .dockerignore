@@ -14,4 +14,8 @@ certs
 .env.*.local
 npm-debug.log*
 opencode.jsonc
+AGENTS.md
+scripts
+tmp
+coverage
 README.md

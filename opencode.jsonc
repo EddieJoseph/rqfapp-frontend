@@ -13,7 +13,31 @@
     { "action": "read", "resource": "*.npmrc",             "effect": "ask" }, // may contain auth tokens
     { "action": "edit", "resource": "node_modules/*",      "effect": "ask" }, // never patch dependencies in place
     { "action": "edit", "resource": "*/node_modules/*",    "effect": "ask" },
+    // Config files that run JS on "npm start", "npm run build" or "npx eslint"
+    { "action": "edit", "resource": "*.eslintrc*",         "effect": "ask" },
+    { "action": "edit", "resource": "*.babelrc*",          "effect": "ask" },
+    { "action": "edit", "resource": "*babel.config.*",     "effect": "ask" },
+    // CI runs with a token that can push images to GHCR
+    { "action": "edit", "resource": ".github/workflows/*", "effect": "ask" },
+
+    // ── 1b. Backend (sibling repo): read-only reference ────────────────────
+    //    Edits and shell access outside this project still ask (external_directory).
     { "action": "read", "resource": "../rqfapp-backend/*",      "effect": "allow" },
+    // The allow above also lifts the global secret protections, so repeat them for the backend
+    { "action": "read", "resource": "../rqfapp-backend/personaldata.sql", "effect": "ask" }, // real names and password hashes
+    { "action": "read", "resource": "../rqfapp-backend/cert/*",           "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/static/*",         "effect": "ask" }, // uploaded pictures of participants
+    { "action": "read", "resource": "../rqfapp-backend/qualitool.conf",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*application-local.yml", "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*application-dev.yml",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.env",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.pem",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.key",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.p12",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.pfx",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.cer",   "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*.npmrc", "effect": "ask" },
 
     // ── 2. Build, test, dev server (npm scripts from package.json) ─────────
     //    Tests run in watch mode by default and never exit. Use:
@@ -28,7 +52,8 @@
     { "action": "shell", "resource": "npm run",         "effect": "allow" }, // lists the scripts
 
     // ── 3. Lint with the project's own ESLint (ships with react-scripts) ───
-    { "action": "shell", "resource": "npx eslint *",              "effect": "allow" },
+    //    Only with --no-install: plain "npx eslint" would download eslint from the registry
+    //    if it is missing locally, so it keeps asking.
     { "action": "shell", "resource": "npx --no-install eslint *", "effect": "allow" },
 
     // ── 4. Read-only npm inspection ────────────────────────────────────────
@@ -48,6 +73,8 @@
     // ── 5. PowerShell helpers for the dev server (read-only) ───────────────
     { "action": "shell", "resource": "Get-Process *",          "effect": "allow" },
     { "action": "shell", "resource": "Get-NetTCPConnection *", "effect": "allow" },
+    { "action": "shell", "resource": "netstat *",             "effect": "allow" },
+    { "action": "shell", "resource": "tasklist*",             "effect": "allow" },
 
     // ── 6. Flags that turn the commands above into something else → ask ────
     { "action": "shell", "resource": "npm *--script-shell*",  "effect": "ask" }, // runs scripts with any program
@@ -64,6 +91,9 @@
     { "action": "shell", "resource": "npx *eslint *--format*",      "effect": "ask" },
     { "action": "shell", "resource": "npx *eslint *-o *",           "effect": "ask" }, // writes a file anywhere
     { "action": "shell", "resource": "npx *eslint *--output-file*", "effect": "ask" },
+    { "action": "shell", "resource": "npx *eslint *--init*",        "effect": "ask" }, // installs packages
+    { "action": "shell", "resource": "npx *eslint *--parser*",      "effect": "ask" }, // loads JS from a path
+    { "action": "shell", "resource": "npx *eslint *--cache-location*", "effect": "ask" }, // writes a file anywhere
 
     // ── 7. Still ask (listed for clarity; the global baseline already asks) ─
     //    These download packages and run their install scripts.
@@ -72,6 +102,8 @@
     { "action": "shell", "resource": "npm ci *",      "effect": "ask" },
     { "action": "shell", "resource": "npm update *",  "effect": "ask" },
     { "action": "shell", "resource": "npm uninstall *", "effect": "ask" },
+    // Exception: checks that package-lock.json matches package.json (see README), changes nothing
+    { "action": "shell", "resource": "npm ci --dry-run", "effect": "allow" },
 
     // ── 8. Never from the agent ────────────────────────────────────────────
     { "action": "shell", "resource": "npm run eject *", "effect": "deny" }, // one-way, can't be undone
@@ -103,6 +135,7 @@
     { "action": "shell", "resource": "git config --get *",  "effect": "allow" },
     { "action": "shell", "resource": "git config --list*",  "effect": "allow" },
     { "action": "shell", "resource": "git restore --staged *", "effect": "allow" },
+    { "action": "shell", "resource": "git check-ignore *", "effect": "allow" },
 
     // Git exceptions → ask (discards work, rewrites history, or deletes)
     { "action": "shell", "resource": "git reset *--hard*",       "effect": "ask" },
@@ -124,6 +157,15 @@
     { "action": "shell", "resource": "git switch *--discard-changes*", "effect": "ask" },
     { "action": "shell", "resource": "git switch *-f*",          "effect": "ask" },
     { "action": "shell", "resource": "git switch *-C*",          "effect": "ask" },
+    { "action": "shell", "resource": "git fetch *--upload-pack*", "effect": "ask" }, // runs a program
+    { "action": "shell", "resource": "git rm *--force*",          "effect": "ask" }, // drops uncommitted changes
+    { "action": "shell", "resource": "git rm * -f*",              "effect": "ask" },
+    // Never force-add ignored files (tmp/, build/ and .env.local must stay out of every commit)
+    { "action": "shell", "resource": "git add -f*",               "effect": "ask" },
+    { "action": "shell", "resource": "git add * -f*",             "effect": "ask" },
+    { "action": "shell", "resource": "git add *--force*",         "effect": "ask" },
+    // Fast-forward only, so it can't create a merge or rewrite anything
+    { "action": "shell", "resource": "git pull --ff-only",        "effect": "allow" },
 
      //Docs for this stack, without a prompt each time (global default: ask):
      { "action": "webfetch", "resource": "https://create-react-app.dev/*",       "effect": "allow" },
@@ -137,6 +179,111 @@
      { "action": "webfetch", "resource": "https://stomp-js.github.io/*",         "effect": "allow" },
      { "action": "webfetch", "resource": "https://www.jqwidgets.com/*",          "effect": "allow" },
      { "action": "webfetch", "resource": "https://jestjs.io/*",                  "effect": "allow" },
-     { "action": "webfetch", "resource": "https://developer.mozilla.org/*",      "effect": "allow" }
+     { "action": "webfetch", "resource": "https://developer.mozilla.org/*",      "effect": "allow" },
+     { "action": "webfetch", "resource": "https://react-select.com/*",           "effect": "allow" },
+     { "action": "webfetch", "resource": "https://nodejs.org/*",                 "effect": "allow" },
+     { "action": "webfetch", "resource": "https://docs.npmjs.com/*",             "effect": "allow" },
+     { "action": "webfetch", "resource": "https://eslint.org/*",                 "effect": "allow" },
+     { "action": "webfetch", "resource": "https://webpack.js.org/*",             "effect": "allow" },
+     { "action": "webfetch", "resource": "https://babeljs.io/*",                 "effect": "allow" },
+     { "action": "webfetch", "resource": "https://testing-library.com/*",        "effect": "allow" },
+     { "action": "webfetch", "resource": "https://caniuse.com/*",                "effect": "allow" },
+     { "action": "webfetch", "resource": "https://docs.docker.com/*",            "effect": "allow" },
+
+    //FS Tools
+    { "action": "read", "resource": "scripts/*", "effect": "allow" },
+    { "action": "edit", "resource": "scripts/*", "effect": "ask" },
+    { "action": "shell", "resource": "./scripts/fs.ps1 rm *", "effect": "allow" },
+    { "action": "shell", "resource": "./scripts/fs.ps1 cp *", "effect": "allow" },
+    { "action": "shell", "resource": "./scripts/fs.ps1 mv *", "effect": "allow" },
+
+    //TMP Folder
+    { "action": "read", "resource": "tmp/*", "effect": "allow" },
+    { "action": "edit", "resource": "tmp/*", "effect": "allow" },
+    // The allow rules above would also lift the global protections, so repeat them for tmp/
+    { "action": "read", "resource": "tmp/*.env",          "effect": "ask" },
+    { "action": "read", "resource": "tmp/*.env.*",        "effect": "ask" },
+    { "action": "read", "resource": "tmp/*.pem",          "effect": "ask" },
+    { "action": "read", "resource": "tmp/*.key",          "effect": "ask" },
+    { "action": "read", "resource": "tmp/*.p12",          "effect": "ask" },
+    { "action": "read", "resource": "tmp/*.pfx",          "effect": "ask" },
+    { "action": "edit", "resource": "tmp/*.env",          "effect": "ask" },
+    { "action": "edit", "resource": "tmp/*.env.*",        "effect": "ask" },
+    { "action": "edit", "resource": "tmp/*opencode.json*", "effect": "ask" },
+    { "action": "edit", "resource": "tmp/*.git/*",        "effect": "ask" },
+    { "action": "edit", "resource": "tmp/*.opencode/*",   "effect": "ask" },
+
+    // ═══ 10. Shell: local HTTP (dev server :3000, backend :8082) ═══════════
+    //    GET only. With the backend's "dev" profile, /v3/api-docs is public and shows the API.
+    { "action": "shell", "resource": "curl http://localhost:*",                   "effect": "allow" },
+    { "action": "shell", "resource": "curl -s http://localhost:*",                "effect": "allow" },
+    { "action": "shell", "resource": "curl -i http://localhost:*",                "effect": "allow" },
+    { "action": "shell", "resource": "curl -s -m *http://localhost:*",            "effect": "allow" },
+    { "action": "shell", "resource": "curl.exe http://localhost:*",               "effect": "allow" },
+    { "action": "shell", "resource": "curl.exe -s http://localhost:*",            "effect": "allow" },
+    { "action": "shell", "resource": "curl.exe -s -m *http://localhost:*",        "effect": "allow" },
+    { "action": "shell", "resource": "Invoke-WebRequest http://localhost:*",      "effect": "allow" },
+    { "action": "shell", "resource": "Invoke-RestMethod http://localhost:*",      "effect": "allow" },
+    { "action": "shell", "resource": "Invoke-WebRequest -Uri http://localhost:*", "effect": "allow" },
+    { "action": "shell", "resource": "Invoke-RestMethod -Uri http://localhost:*", "effect": "allow" },
+    // These flags turn a read into a write, a second target or a non-GET call → ask
+    { "action": "shell", "resource": "curl*localhost:*@*",    "effect": "ask" }, // user@host trick
+    { "action": "shell", "resource": "curl*://*://*",         "effect": "ask" }, // second URL
+    { "action": "shell", "resource": "curl* --next*",         "effect": "ask" },
+    { "action": "shell", "resource": "curl* -X *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--request*",       "effect": "ask" },
+    { "action": "shell", "resource": "curl* -T *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--upload-file*",   "effect": "ask" },
+    { "action": "shell", "resource": "curl* -d *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--data*",          "effect": "ask" },
+    { "action": "shell", "resource": "curl*--json*",          "effect": "ask" },
+    { "action": "shell", "resource": "curl* -F *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--form*",          "effect": "ask" },
+    { "action": "shell", "resource": "curl* -o *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--output*",        "effect": "ask" },
+    { "action": "shell", "resource": "curl* -O*",             "effect": "ask" },
+    { "action": "shell", "resource": "curl* -D *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--dump-header*",   "effect": "ask" },
+    { "action": "shell", "resource": "curl* -c *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--cookie-jar*",    "effect": "ask" },
+    { "action": "shell", "resource": "curl*--trace*",         "effect": "ask" },
+    { "action": "shell", "resource": "curl*--stderr*",        "effect": "ask" },
+    { "action": "shell", "resource": "curl*--libcurl*",       "effect": "ask" },
+    { "action": "shell", "resource": "curl* -K *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--config*",        "effect": "ask" },
+    { "action": "shell", "resource": "curl* -x *",            "effect": "ask" },
+    { "action": "shell", "resource": "curl*--proxy*",         "effect": "ask" },
+    { "action": "shell", "resource": "curl*--resolve*",       "effect": "ask" },
+    { "action": "shell", "resource": "curl*--connect-to*",    "effect": "ask" },
+    { "action": "shell", "resource": "curl*-OutFile*",        "effect": "ask" }, // "curl" is an alias of Invoke-WebRequest in Windows PowerShell 5
+    { "action": "shell", "resource": "Invoke-*localhost:*@*", "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-*://*://*",      "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-* -OutFile *",   "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-* -InFile *",    "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-* -Method *",    "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-* -Body *",      "effect": "ask" },
+    { "action": "shell", "resource": "Invoke-* -Proxy*",      "effect": "ask" },
+
+    // ═══ 11. Shell: Docker (verify the image build, same as CI) ═════════════
+    //    Only "docker build ... ." with the project as context, plus read-only listings.
+    //    docker run / push / rm / compose keep asking.
+    { "action": "shell", "resource": "docker --version",    "effect": "allow" },
+    { "action": "shell", "resource": "docker image ls *",   "effect": "allow" },
+    { "action": "shell", "resource": "docker images *",     "effect": "allow" },
+    { "action": "shell", "resource": "docker build .",      "effect": "allow" },
+    { "action": "shell", "resource": "docker build * .",    "effect": "allow" },
+    // Exports, pushes, secrets, host network, other contexts or Dockerfiles → ask
+    { "action": "shell", "resource": "docker build *--output*",   "effect": "ask" },
+    { "action": "shell", "resource": "docker build * -o *",       "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--push*",     "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--secret*",   "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--ssh*",      "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--network*",  "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--allow*",    "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--build-arg*", "effect": "ask" }, // CI=true breaks the build, see README
+    { "action": "shell", "resource": "docker build *--build-context*", "effect": "ask" },
+    { "action": "shell", "resource": "docker build *-f *",        "effect": "ask" },
+    { "action": "shell", "resource": "docker build *--file*",     "effect": "ask" },
+    { "action": "shell", "resource": "docker build *..*",         "effect": "ask" }
   ]
 }

@@ -36,3 +36,6 @@ yarn-debug.log*
 yarn-error.log*
 /certs
 .idea
+
+# scratch folder for agents (see AGENTS.md)
+/tmp/
