@@ -4,9 +4,9 @@
   "private": true,
   "homepage": "https://rqfapp.ch/app",
   "dependencies": {
+    "@materializecss/materialize": "~1.2.2",
     "axios": "^1.22.0",
     "material-design-icons": "^3.0.1",
-    "materialize-css": "^1.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.2",

@@ -13,9 +13,11 @@ import UserSettings from './components/UserSettings';
 import PersonSettings from './components/PersonSettings';
 import GroupSettings from './components/GroupSettings';
 
-import 'materialize-css/dist/css/materialize.min.css';
+import '@materializecss/materialize/dist/css/materialize.min.css';
 import 'material-design-icons/iconfont/material-icons.css'
-import M from 'materialize-css/dist/js/materialize.min.js';
+import Materialize from '@materializecss/materialize/dist/js/materialize.min.js';
+
+const M = Materialize || window.M;
 
 const RoutedHome = withRouter(Home);
 const RoutedLogin = withRouter(Login);

@@ -41,8 +41,8 @@
 - [ ] 6.1 Replace `materialize-css` with `@materializecss/materialize` 1.2.x (needs approval), change the CSS and JS imports in `App.jsx`, and keep `M.Sidenav` working. Verify the mobile sidenav opens and closes in `npm start`
 - [ ] 6.2 (package already upgraded in 5.2 because react-select 3 conflicts with React 19) Upgrade `react-select` to 5 (needs approval) with no change to the `AddComment` props. Verify that choosing a block and a group and saving an observation works in `npm start`
 - [ ] 6.3 Compare the screenshots of every page from 1.3 with the new build. Fix any visible difference with a small change in `src/index.css`, or else fall back to `materialize-css` 1.0.0 as described in the design. Verify that no page shows an unexplained visual difference
-- [ ] 6.4 Run `npm audit` and fix or document every remaining finding (package, advisory id, reason) in `README.md`. Verify that there are 0 high and 0 critical findings and that every reported finding is documented (`specs/dependency-security`)
-- [ ] 6.5 Move build-, lint- and test-only packages to `devDependencies`, and verify `npm audit --omit=dev` covers only bundled packages and `npm ci --dry-run` passes
+- [x] 6.4 Run `npm audit` and fix or document every remaining finding (package, advisory id, reason) in `README.md`. Verify that there are 0 high and 0 critical findings and that every reported finding is documented (`specs/dependency-security`)
+- [x] 6.5 Move build-, lint- and test-only packages to `devDependencies`, and verify `npm audit --omit=dev` covers only bundled packages and `npm ci --dry-run` passes
 
 ## 7. Linting, tests and agent configuration
 
