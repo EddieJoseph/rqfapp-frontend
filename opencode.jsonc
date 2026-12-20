@@ -13,6 +13,7 @@
     { "action": "read", "resource": "*.npmrc",             "effect": "ask" }, // may contain auth tokens
     { "action": "edit", "resource": "node_modules/*",      "effect": "ask" }, // never patch dependencies in place
     { "action": "edit", "resource": "*/node_modules/*",    "effect": "ask" },
+    { "action": "read", "resource": "../rqfapp-backend/*",      "effect": "allow" },
 
     // ── 2. Build, test, dev server (npm scripts from package.json) ─────────
     //    Tests run in watch mode by default and never exit. Use:
