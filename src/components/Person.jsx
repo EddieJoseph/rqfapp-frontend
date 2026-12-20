@@ -15,7 +15,6 @@ class _Person extends Component{
 
     handleLinkClicked=(id)=>{
         this.props.history.push("/person/"+id)
-        this.props.match.params.person_id=id
     }
 
     componentDidMount(){

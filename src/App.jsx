@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import Navbar from './components/Navbar';
-import {BrowserRouter, Route} from 'react-router-dom';
+import {BrowserRouter, Route, Routes} from 'react-router';
+import withRouter from './withRouter';
 import Home from './components/Home';
 import Login from './components/Login'
 import Logout from './components/Logout'
@@ -15,6 +16,12 @@ import GroupSettings from './components/GroupSettings';
 import 'materialize-css/dist/css/materialize.min.css';
 import 'material-design-icons/iconfont/material-icons.css'
 import M from 'materialize-css/dist/js/materialize.min.js';
+
+const RoutedHome = withRouter(Home);
+const RoutedLogin = withRouter(Login);
+const RoutedLogout = withRouter(Logout);
+const RoutedPost = withRouter(Post);
+const RoutedPerson = withRouter(Person);
 
 class App extends Component {
 
@@ -70,15 +77,17 @@ class App extends Component {
         <BrowserRouter basename={"/app"}>
           <div className="App">
             <Navbar/>
-            <Route exact path='/' render={(props)=><Home {...props}/>}/>
-            <Route path='/login'  render={(props)=><Login {...props}/>}/>
-            <Route path='/logout' render={(props)=><Logout {...props}/>}/>
-            <Route path="/post/:post_id" component={Post}/>
-            <Route path="/person/:person_id" render={(props)=><Person {...props}/>}/>
-            <Route path='/settings' render={(props)=><Settings {...props}/>}/>
-            <Route path='/usersettings' render={(props)=><UserSettings {...props}/>}/>
-            <Route path='/personsettings' render={(props)=><PersonSettings {...props}/>}/>
-            <Route path='/groupsettings' render={(props)=><GroupSettings {...props}/>}/>
+            <Routes>
+              <Route path='/' element={<RoutedHome/>}/>
+              <Route path='/login' element={<RoutedLogin/>}/>
+              <Route path='/logout' element={<RoutedLogout/>}/>
+              <Route path="/post/:post_id" element={<RoutedPost/>}/>
+              <Route path="/person/:person_id" element={<RoutedPerson/>}/>
+              <Route path='/settings' element={<Settings/>}/>
+              <Route path='/usersettings' element={<UserSettings/>}/>
+              <Route path='/personsettings' element={<PersonSettings/>}/>
+              <Route path='/groupsettings' element={<GroupSettings/>}/>
+            </Routes>
           </div>
         </BrowserRouter>
       );

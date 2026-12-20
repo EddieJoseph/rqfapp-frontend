@@ -7,12 +7,12 @@
     "axios": "^1.22.0",
     "material-design-icons": "^3.0.1",
     "materialize-css": "^1.0.0",
-    "react": "16.14",
-    "react-dom": "16.14",
-    "react-redux": "^7.2.0",
-    "react-router-dom": "^5.1.2",
-    "react-select": "^3.1.0",
-    "redux": "^4.0.5"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.2",
+    "react-router": "^7.18.8",
+    "react-select": "^5.10.2",
+    "redux": "^5.0.1"
   },
   "scripts": {
     "start": "vite",

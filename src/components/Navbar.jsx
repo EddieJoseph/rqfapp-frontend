@@ -1,5 +1,5 @@
 import React from 'react';
-import {Link, NavLink, withRouter} from 'react-router-dom'
+import {Link, NavLink} from 'react-router'
 import {connect} from 'react-redux';
 
 const Navbar = (props) =>{
@@ -38,4 +38,4 @@ function mapStateToProps (state) {
     }
 }
 
-export default connect(mapStateToProps)(withRouter(Navbar))
+export default connect(mapStateToProps)(Navbar)

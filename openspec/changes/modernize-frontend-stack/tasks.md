@@ -31,15 +31,15 @@
 ## 5. React 19, Redux and React Router 7
 
 - [ ] 5.1 Upgrade `react` and `react-dom` to 19, `react-redux` to 9 and `redux` to 5 (needs approval), and change `src/index.jsx` to `createRoot` without `StrictMode`. Verify `npm run build` succeeds and the overview loads in `npm start` without errors in the browser console
-- [ ] 5.2 Replace `react-router-dom` 5 with `react-router` 7 (needs approval) and add the shim `src/withRouter.jsx`, which passes `history.push`, `match.params` and `location`. Verify `npm run build` succeeds
-- [ ] 5.3 Convert `App.jsx` to `<Routes>` with `element` props and keep the `/app` basename and all 9 routes. Wrap `Home`, `Login`, `Logout`, `Person` and the `Post` route with the shim (outside `connect`), drop `withRouter` from `Navbar`, and remove the `match.params` write in `Person.handleLinkClicked`. Verify with `grep` that nothing imports `react-router-dom`
+- [x] 5.2 Replace `react-router-dom` 5 with `react-router` 7 (needs approval) and add the shim `src/withRouter.jsx`, which passes `history.push`, `match.params` and `location`. Verify `npm run build` succeeds
+- [x] 5.3 Convert `App.jsx` to `<Routes>` with `element` props and keep the `/app` basename and all 9 routes. Wrap `Home`, `Login`, `Logout`, `Person` and the `Post` route with the shim (outside `connect`), drop `withRouter` from `Navbar`, and remove the `match.params` write in `Person.handleLinkClicked`. Verify with `grep` that nothing imports `react-router-dom`
 - [ ] 5.4 Check every scenario of `specs/client-routing` by hand in `npm start`: deep links, active link, redirect to login without a token, login and logout navigation, switching persons, back button. Verify each scenario behaves as described
 - [ ] 5.5 Check the polling and error scenarios of `specs/backend-api-contract` by hand: an update appears in a second browser within about 5 seconds, polling stops after leaving the person page, and a 401 leads to `/app/logout`. Verify each scenario behaves as described
 
 ## 6. UI libraries
 
 - [ ] 6.1 Replace `materialize-css` with `@materializecss/materialize` 1.2.x (needs approval), change the CSS and JS imports in `App.jsx`, and keep `M.Sidenav` working. Verify the mobile sidenav opens and closes in `npm start`
-- [ ] 6.2 Upgrade `react-select` to 5 (needs approval) with no change to the `AddComment` props. Verify that choosing a block and a group and saving an observation works in `npm start`
+- [ ] 6.2 (package already upgraded in 5.2 because react-select 3 conflicts with React 19) Upgrade `react-select` to 5 (needs approval) with no change to the `AddComment` props. Verify that choosing a block and a group and saving an observation works in `npm start`
 - [ ] 6.3 Compare the screenshots of every page from 1.3 with the new build. Fix any visible difference with a small change in `src/index.css`, or else fall back to `materialize-css` 1.0.0 as described in the design. Verify that no page shows an unexplained visual difference
 - [ ] 6.4 Run `npm audit` and fix or document every remaining finding (package, advisory id, reason) in `README.md`. Verify that there are 0 high and 0 critical findings and that every reported finding is documented (`specs/dependency-security`)
 - [ ] 6.5 Move build-, lint- and test-only packages to `devDependencies`, and verify `npm audit --omit=dev` covers only bundled packages and `npm ci --dry-run` passes

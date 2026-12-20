@@ -1,7 +1,7 @@
 import React, {Component} from 'react';
 import Chart from './Chart';
 import {connect} from 'react-redux';
-import {NavLink} from 'react-router-dom'
+import {NavLink} from 'react-router'
 class _PersonTile extends Component{
 
     render(){

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Link,} from 'react-router-dom'
+import {Link,} from 'react-router'
 
 const Settings = (props) =>{
     //const {user}=props
@@ -18,7 +18,7 @@ export default (Settings)
 
 
 /*import React, { Component } from 'react';
-import {Link} from 'react-router-dom'
+import {Link} from 'react-router'
 import {connect} from 'react-redux';
 
 class _Settings extends Component{
