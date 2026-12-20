@@ -4,7 +4,7 @@ Qualitool is the React frontend for assessing participants of Scout (Pfadi) trai
 
 ## Project facts
 
-- Create React App 3.4.1 (`react-scripts`), React 16, Redux, React Router v5, Materialize, STOMP/SockJS. Sources are in `src/` (`actions/`, `components/`, `reducers/`).
+- Create React App 3.4.1 (`react-scripts`), React 16, Redux, React Router v5, Materialize. Sources are in `src/` (`actions/`, `components/`, `reducers/`). Live updates are done by polling the backend every 5 seconds (no WebSocket).
 - The backend URL is set in `src/reducers/config.js` (`baseurl`). Locally the backend listens on `http://localhost:8082/`, in production the app talks to `https://rqfapp.ch/api/`. Don't commit a changed `baseurl` unless asked.
 - The backend JSON uses German or odd field names (`positiv`, `negativ`, `stared`, ...) and wraps polled data in `Versionized<E>` (`data` and `versionNr`). Keep them as they are. If you need to know the exact shape, read the controllers and DTOs in `../rqfapp-backend/src/main/java/` or, with the backend running in its `dev` profile, `http://localhost:8082/v3/api-docs`.
 - `../rqfapp-backend` is **read-only** for you. Cross-repo changes (a renamed field, a new endpoint) are made in each repository in its own session. Say what has to change on the other side.
