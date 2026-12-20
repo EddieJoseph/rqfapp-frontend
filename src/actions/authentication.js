@@ -1,6 +1,6 @@
 import axios from 'axios';
 import {loadUser} from './user';
-import {store} from '../index.js'
+import {store} from '../store'
 
 export function getCookie(cname) {
     var name = cname + "=";

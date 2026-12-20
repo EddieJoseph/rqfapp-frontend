@@ -20,13 +20,13 @@
 
 ## 4. Vite migration
 
-- [ ] 4.1 Bump React and React DOM to 16.14 and replace `react-scripts` with `vite` and `@vitejs/plugin-react` as devDependencies (needs approval). Add a Vite config with `base: '/app/'`, `build.outDir: 'build'`, `build.assetsDir: 'static'` and `server.port: 3000`, and verify that `npm ci --dry-run` passes
-- [ ] 4.2 Rename every file in `src/` that contains JSX to `.jsx` with `git mv`, and verify with `git status` that the files show up as renamed and that no `.js` file in `src/` still contains JSX
-- [ ] 4.3 Move the store into `src/store.js` and change all imports of `store` from `../index.js` to the new module. Verify with `grep` that nothing imports `store` from the entry module any more
-- [ ] 4.4 Move `public/index.html` to the project root, replace `%PUBLIC_URL%` with root-relative paths and add the module script for `src/index.jsx`. Replace `src/serviceWorker.js` with the minimal unregister code and change `process.env.PUBLIC_URL` in `App` to `import.meta.env.BASE_URL`. Verify with `grep` that nothing in `src/` or `index.html` uses `process.env` or `%PUBLIC_URL%`
-- [ ] 4.5 Change the `start` and `build` scripts in `package.json` to Vite (without `--openssl-legacy-provider`) and add a `preview` script. Verify that `npm run build` writes `build/index.html` with script and style references under `/app/static/`, and that `npm start` serves the app at `http://localhost:3000/app/`
-- [ ] 4.6 Verify the image with `docker build -t qualitool-frontend:test .` and repeat the deep-link check from 2.2
-- [ ] 4.7 Update `README.md` (remove the CRA sections and the `CI=true` warning, document `npm start`, `npm run build` and `npm run preview`) and `AGENTS.md` (project facts, commands, no `BROWSER=none` hint). Verify every command documented in both files runs as written
+- [x] 4.1 Bump React and React DOM to 16.14 and replace `react-scripts` with `vite` and `@vitejs/plugin-react` as devDependencies (needs approval). Add a Vite config with `base: '/app/'`, `build.outDir: 'build'`, `build.assetsDir: 'static'` and `server.port: 3000`, and verify that `npm ci --dry-run` passes
+- [x] 4.2 Rename every file in `src/` that contains JSX to `.jsx` with `git mv`, and verify with `git status` that the files show up as renamed and that no `.js` file in `src/` still contains JSX
+- [x] 4.3 Move the store into `src/store.js` and change all imports of `store` from `../index.js` to the new module. Verify with `grep` that nothing imports `store` from the entry module any more
+- [x] 4.4 Move `public/index.html` to the project root, replace `%PUBLIC_URL%` with root-relative paths and add the module script for `src/index.jsx`. Replace `src/serviceWorker.js` with the minimal unregister code and change `process.env.PUBLIC_URL` in `App` to `import.meta.env.BASE_URL`. Verify with `grep` that nothing in `src/` or `index.html` uses `process.env` or `%PUBLIC_URL%`
+- [x] 4.5 Change the `start` and `build` scripts in `package.json` to Vite (without `--openssl-legacy-provider`) and add a `preview` script. Verify that `npm run build` writes `build/index.html` with script and style references under `/app/static/`, and that `npm start` serves the app at `http://localhost:3000/app/`
+- [x] 4.6 Verify the image with `docker build -t qualitool-frontend:test .` and repeat the deep-link check from 2.2
+- [x] 4.7 Update `README.md` (remove the CRA sections and the `CI=true` warning, document `npm start`, `npm run build` and `npm run preview`) and `AGENTS.md` (project facts, commands, no `BROWSER=none` hint). Verify every command documented in both files runs as written
 
 ## 5. React 19, Redux and React Router 7
 

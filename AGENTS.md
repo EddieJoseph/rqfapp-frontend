@@ -4,17 +4,17 @@ Qualitool is the React frontend for assessing participants of Scout (Pfadi) trai
 
 ## Project facts
 
-- Create React App 3.4.1 (`react-scripts`), React 16, Redux, React Router v5, Materialize. Sources are in `src/` (`actions/`, `components/`, `reducers/`). Live updates are done by polling the backend every 5 seconds (no WebSocket).
+- Vite (`vite.config.mjs`, base path `/app/`, output `build/`), React 16, Redux, React Router v5, Materialize. Files with JSX use the `.jsx` extension. Sources are in `src/` (`actions/`, `components/`, `reducers/`). Live updates are done by polling the backend every 5 seconds (no WebSocket).
 - The backend URL is set in `src/reducers/config.js` (`baseurl`). Locally the backend listens on `http://localhost:8082/`, in production the app talks to `https://rqfapp.ch/api/`. Don't commit a changed `baseurl` unless asked.
 - The backend JSON uses German or odd field names (`positiv`, `negativ`, `stared`, ...) and wraps polled data in `Versionized<E>` (`data` and `versionNr`). Keep them as they are. If you need to know the exact shape, read the controllers and DTOs in `../rqfapp-backend/src/main/java/` or, with the backend running in its `dev` profile, `http://localhost:8082/v3/api-docs`.
 - `../rqfapp-backend` is **read-only** for you. Cross-repo changes (a renamed field, a new endpoint) are made in each repository in its own session. Say what has to change on the other side.
-- Node 26 is used in the Docker build. `start` and `build` pass `--openssl-legacy-provider` (webpack 4 on a new Node). There are currently no tests in `src/`.
-- `npm start` opens a browser unless `BROWSER=none` is set. That belongs in `.env.local` (gitignored), which you must not edit. Ask the user.
-- Release and CI details (image, GHCR, lockfile rules) are in `README.md`. Don't pass `CI` into the Docker build.
+- Node 26 is used in the Docker build. There are currently no tests in `src/`.
+- Release and CI details (image, GHCR, lockfile rules) are in `README.md`.
 
 ## Commands
 
-- Dev server: `npm start` (port 3000). It never exits, so start it as a background shell command.
+- Dev server: `npm start` (`http://localhost:3000/app/`, no browser is opened). It never exits, so start it as a background shell command. If port 3000 is taken, Vite uses the next free port.
+- Preview of the production build: `npm run preview` (never exits either).
 - Production build: `npm run build` (writes `build/`, gitignored).
 - Tests: `npm test -- --watchAll=false` (add `--passWithNoTests` while there are none, and `--coverage` if you need it). Plain `npm test` starts watch mode and never exits.
 - Lint: `npx --no-install eslint src` (the project's own ESLint from `react-scripts`; the config is the `eslintConfig` block in `package.json`).

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {store} from '../index.js'
+import {store} from '../store'
 
 export function getComments(baseurl, token, personId, errorHandling) {
     const authentification={Authorization:token}

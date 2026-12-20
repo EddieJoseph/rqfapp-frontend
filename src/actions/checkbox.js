@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {store} from '../index.js'
+import {store} from '../store'
 
 export function getStructure(baseurl, token, errorHandling) {
     const authentification={Authorization:token}
