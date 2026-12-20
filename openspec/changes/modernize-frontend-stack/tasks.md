@@ -3,8 +3,8 @@
 ## 1. Baseline
 
 - [x] 1.1 Record the current state on `master`: save the full `npm audit` summary and the `npm ls --depth=0` output to `tmp/modernize-frontend-stack/baseline-audit.txt` and `baseline-ls.txt`, and verify both files exist
-- [ ] 1.2 With the backend running locally in its `dev` profile and a temporary, uncommitted `baseurl` change in `src/reducers/config.js` and `src/App.js`, record the requests of every flow listed in `specs/backend-api-contract` (login, overview, person page with polling, set a criterion, add/star/delete an observation, add/delete user, person, group, logout) as HAR exports outside the repository. Verify there is one HAR file per flow and no real personal data is in `tmp/`
-- [ ] 1.3 Take baseline screenshots of login, overview, person page (with criteria and observations), settings, user/person/group settings, at desktop width and at mobile width (including the open sidenav), and verify each page has a desktop and a mobile screenshot
+- [x] 1.2 With the backend running locally in its `dev` profile and a temporary, uncommitted `baseurl` change in `src/reducers/config.js` and `src/App.js`, record the requests of every flow listed in `specs/backend-api-contract` (login, overview, person page with polling, set a criterion, add/star/delete an observation, add/delete user, person, group, logout) as HAR exports outside the repository. Verify there is one HAR file per flow and no real personal data is in `tmp/`
+- [x] 1.3 Take baseline screenshots of login, overview, person page (with criteria and observations), settings, user/person/group settings, at desktop width and at mobile width (including the open sidenav), and verify each page has a desktop and a mobile screenshot
 
 ## 2. Runtime image
 
@@ -30,17 +30,17 @@
 
 ## 5. React 19, Redux and React Router 7
 
-- [ ] 5.1 Upgrade `react` and `react-dom` to 19, `react-redux` to 9 and `redux` to 5 (needs approval), and change `src/index.jsx` to `createRoot` without `StrictMode`. Verify `npm run build` succeeds and the overview loads in `npm start` without errors in the browser console
+- [x] 5.1 Upgrade `react` and `react-dom` to 19, `react-redux` to 9 and `redux` to 5 (needs approval), and change `src/index.jsx` to `createRoot` without `StrictMode`. Verify `npm run build` succeeds and the overview loads in `npm start` without errors in the browser console
 - [x] 5.2 Replace `react-router-dom` 5 with `react-router` 7 (needs approval) and add the shim `src/withRouter.jsx`, which passes `history.push`, `match.params` and `location`. Verify `npm run build` succeeds
 - [x] 5.3 Convert `App.jsx` to `<Routes>` with `element` props and keep the `/app` basename and all 9 routes. Wrap `Home`, `Login`, `Logout`, `Person` and the `Post` route with the shim (outside `connect`), drop `withRouter` from `Navbar`, and remove the `match.params` write in `Person.handleLinkClicked`. Verify with `grep` that nothing imports `react-router-dom`
-- [ ] 5.4 Check every scenario of `specs/client-routing` by hand in `npm start`: deep links, active link, redirect to login without a token, login and logout navigation, switching persons, back button. Verify each scenario behaves as described
-- [ ] 5.5 Check the polling and error scenarios of `specs/backend-api-contract` by hand: an update appears in a second browser within about 5 seconds, polling stops after leaving the person page, and a 401 leads to `/app/logout`. Verify each scenario behaves as described
+- [x] 5.4 Check every scenario of `specs/client-routing` by hand in `npm start`: deep links, active link, redirect to login without a token, login and logout navigation, switching persons, back button. Verify each scenario behaves as described
+- [x] 5.5 Check the polling and error scenarios of `specs/backend-api-contract` by hand: an update appears in a second browser within about 5 seconds, polling stops after leaving the person page, and a 401 leads to `/app/logout`. Verify each scenario behaves as described
 
 ## 6. UI libraries
 
-- [ ] 6.1 Replace `materialize-css` with `@materializecss/materialize` 1.2.x (needs approval), change the CSS and JS imports in `App.jsx`, and keep `M.Sidenav` working. Verify the mobile sidenav opens and closes in `npm start`
-- [ ] 6.2 (package already upgraded in 5.2 because react-select 3 conflicts with React 19) Upgrade `react-select` to 5 (needs approval) with no change to the `AddComment` props. Verify that choosing a block and a group and saving an observation works in `npm start`
-- [ ] 6.3 Compare the screenshots of every page from 1.3 with the new build. Fix any visible difference with a small change in `src/index.css`, or else fall back to `materialize-css` 1.0.0 as described in the design. Verify that no page shows an unexplained visual difference
+- [x] 6.1 Replace `materialize-css` with `@materializecss/materialize` 1.2.x (needs approval), change the CSS and JS imports in `App.jsx`, and keep `M.Sidenav` working. Verify the mobile sidenav opens and closes in `npm start`
+- [x] 6.2 (package already upgraded in 5.2 because react-select 3 conflicts with React 19) Upgrade `react-select` to 5 (needs approval) with no change to the `AddComment` props. Verify that choosing a block and a group and saving an observation works in `npm start`
+- [x] 6.3 Compare the screenshots of every page from 1.3 with the new build. Fix any visible difference with a small change in `src/index.css`, or else fall back to `materialize-css` 1.0.0 as described in the design. Verify that no page shows an unexplained visual difference
 - [x] 6.4 Run `npm audit` and fix or document every remaining finding (package, advisory id, reason) in `README.md`. Verify that there are 0 high and 0 critical findings and that every reported finding is documented (`specs/dependency-security`)
 - [x] 6.5 Move build-, lint- and test-only packages to `devDependencies`, and verify `npm audit --omit=dev` covers only bundled packages and `npm ci --dry-run` passes
 
@@ -53,10 +53,10 @@
 
 ## 8. Integration check
 
-- [ ] 8.1 Repeat the request recording from 1.2 on the new build and compare it with the baseline per flow (method, URL, `Authorization` header, body). Verify there are no differences apart from timing headers
-- [ ] 8.2 Verify that a session from the old build survives the switch: log in on the baseline build, then open the new build in the same browser, and the leader is still logged in
+- [x] 8.1 Repeat the request recording from 1.2 on the new build and compare it with the baseline per flow (method, URL, `Authorization` header, body). Verify there are no differences apart from timing headers
+- [x] 8.2 Verify that a session from the old build survives the switch: log in on the baseline build, then open the new build in the same browser, and the leader is still logged in
 - [x] 8.3 Run `npm ci --dry-run`, `npm run build`, `npx --no-install eslint src`, `npm test` and `docker build -t qualitool-frontend:test .`, and verify that all of them succeed
-- [ ] 8.4 Remove `tmp/modernize-frontend-stack/` with `./scripts/fs.ps1 rm ./tmp/modernize-frontend-stack -Recurse` and verify that it is gone
+- [x] 8.4 Remove `tmp/modernize-frontend-stack/` with `./scripts/fs.ps1 rm ./tmp/modernize-frontend-stack -Recurse` and verify that it is gone
 
 ## Workflow follow-up
 
