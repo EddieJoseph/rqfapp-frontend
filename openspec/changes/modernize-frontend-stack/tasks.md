@@ -16,7 +16,7 @@
 
 - [x] 3.1 Remove `@stomp/stompjs`, `react-stomp`, `sockjs-client`, `stomp-websocket`, `websocket`, `jqwidgets-scripts` and `react-materialize` with `npm uninstall` (needs approval). Verify with `grep` that none of them is imported in `src/`, that `npm run build` succeeds, and that `npm ci --dry-run` passes
 - [x] 3.2 Upgrade axios to the current 1.x with `npm install` (needs approval), with no change to the call sites. Verify `npm run build` succeeds and that a request comparison of the login and overview flows against the baseline HAR shows the same methods, URLs, `Authorization` headers and bodies
-- [ ] 3.3 Update the STOMP/SockJS mention in `AGENTS.md` (live updates are polling) and verify `AGENTS.md` no longer mentions STOMP or SockJS
+- [x] 3.3 Update the STOMP/SockJS mention in `AGENTS.md` (live updates are polling) and verify `AGENTS.md` no longer mentions STOMP or SockJS
 
 ## 4. Vite migration
 

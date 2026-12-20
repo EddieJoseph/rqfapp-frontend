@@ -176,8 +176,6 @@
      { "action": "webfetch", "resource": "https://react-redux.js.org/*",         "effect": "allow" },
      { "action": "webfetch", "resource": "https://materializecss.com/*",         "effect": "allow" },
      { "action": "webfetch", "resource": "https://react-materialize.github.io/*", "effect": "allow" },
-     { "action": "webfetch", "resource": "https://stomp-js.github.io/*",         "effect": "allow" },
-     { "action": "webfetch", "resource": "https://www.jqwidgets.com/*",          "effect": "allow" },
      { "action": "webfetch", "resource": "https://jestjs.io/*",                  "effect": "allow" },
      { "action": "webfetch", "resource": "https://developer.mozilla.org/*",      "effect": "allow" },
      { "action": "webfetch", "resource": "https://react-select.com/*",           "effect": "allow" },
