@@ -24,7 +24,9 @@
 
     // ── 1b. Backend (sibling repo): read-only reference ────────────────────
     //    Edits and shell access outside this project still ask (external_directory).
-    { "action": "read", "resource": "../rqfapp-backend/*",      "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/rqfapp//rqfapp-backend/*",      "effect": "allow" },
+    { "action": "read", "resource": "$HOME/rqfapp//rqfapp-backend/*",      "effect": "allow" },
+    { "action": "edit", "resource": "$HOME/rqfapp//rqfapp-backend/*",      "effect": "deny" },
     // The allow above also lifts the global secret protections, so repeat them for the backend
     { "action": "read", "resource": "../rqfapp-backend/personaldata.sql", "effect": "ask" }, // real names and password hashes
     { "action": "read", "resource": "../rqfapp-backend/cert/*",           "effect": "ask" },
