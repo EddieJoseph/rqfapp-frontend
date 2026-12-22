@@ -9,23 +9,24 @@ state={
     nickname:"",
     organisation:"",
     birthdate:"",
-    imageUrl:"",
     imageBase64:"",
 }
 handleSubmit=(e)=>{
     e.preventDefault();
+    if(!this.state.imageBase64){
+        alert("Bitte ein Bild im Format JPEG oder PNG auswählen!")
+        return
+    }
     const authentification={Authorization:this.props.token}
     axios.post(this.props.baseurl + "person/saveimg/",{data:this.state.imageBase64},{headers:authentification})
     .then((result)=>{
-        this.setState({imageUrl:result.data})
-
         axios.post(this.props.baseurl + "person/",{
             firstname:this.state.firstName,
             lastname:this.state.lastName,
             nickname:this.state.nickname,
             organisation:this.state.organisation,
             birthdate:this.state.birthdate,
-            imageUrl:this.state.imageUrl
+            imageUrl:result.data
         },{headers:authentification})
         .then((response)=>{
             this.props.finished(response.data)
@@ -41,6 +42,10 @@ handleSubmit=(e)=>{
 
 handleFile=(e)=>{
     let file = e.target.files[0]
+    this.setState({imageBase64:""})
+    if(!file || !["image/jpeg","image/png"].includes(file.type)){
+        return
+    }
 
     const reader = new FileReader();
     reader.readAsDataURL(file)
@@ -70,7 +75,7 @@ render(){
                 <input id="ugeb" type="date" onChange={(e)=>{this.setState({birthdate:e.target.value})}} ></input>
 
                 <label htmlFor="upic">Bild</label>
-                <input id="upic" type="file" accept="image/*" alt="" width="48" height="48"onChange={this.handleFile} ></input><br/>
+                <input id="upic" type="file" accept="image/jpeg,image/png" alt="" width="48" height="48"onChange={this.handleFile} ></input><br/>
 
 
                 <button className="waves-effect waves-light btn" tabIndex="0" onClick={this.handleSubmit}><i className="medium material-icons">save</i></button>
