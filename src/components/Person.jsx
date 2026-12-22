@@ -6,7 +6,10 @@ import {setCurrentPerson} from '../actions/person'
 import {getPersonalCheckboxes,setPersonalCheckboxes,getCheckboxUpdates} from '../actions/checkbox'
 import {getBlocks} from '../actions/block'
 import {getComments,setComments,getCommentUpdate} from '../actions/comment'
-import { loadUserFromCookie, catchNetworkError} from '../actions/authentication';
+import { catchNetworkError} from '../actions/authentication';
+import Materialize from '@materializecss/materialize/dist/js/materialize.min.js';
+
+const M = Materialize || window.M;
 
 import {getPeople} from '../actions/person'
 import {getStructure} from '../actions/checkbox'
@@ -19,13 +22,8 @@ class _Person extends Component{
 
     componentDidMount(){
         this.props.setCurrent(Number(this.props.match.params.person_id))
-        if(this.props.token!==null && this.props.token!=="none" && this.props.baseurl!==null) {
         getPersonalCheckboxes(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
         getComments(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
-    
-        } else {
-            loadUserFromCookie(this.props.baseurl, ()=>{this.props.history.push("/login")})
-        }
         this.setupRefresh()
     }
 
@@ -42,6 +40,7 @@ class _Person extends Component{
         if(this.errorResetCount === 10){
             this.errorResetCount = 0
             this.errorcount = 0
+            this.errorToastShown = false
         }
         this.errorResetCount = this.errorResetCount +1
         getCheckboxUpdates(this.props.baseurl, this.props.token, this.props.match.params.person_id, this.props.checkboxVersion, this.catchRefreshError)
@@ -50,12 +49,14 @@ class _Person extends Component{
 
     errorResetCount=0;
     errorcount=0;
+    errorToastShown=false;
 
     catchRefreshError=(error)=>{
         //console.log(error,"errorcount: "+this.errorcount)
         this.errorcount=this.errorcount+1
-        if(this.errorcount>10) {
-            window.location.href = "/app/logout"
+        if(this.errorcount>10 && !this.errorToastShown) {
+            this.errorToastShown = true
+            M.toast({html: "Verbindung zum Server unterbrochen."})
         }
     }
 

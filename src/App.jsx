@@ -8,6 +8,7 @@ import Logout from './components/Logout'
 import Post from './components/PersonTile'
 import Person from './components/Person'
 import {connect} from 'react-redux';
+import RequireAuth from './components/RequireAuth';
 import Settings from './components/Settings';
 import UserSettings from './components/UserSettings';
 import PersonSettings from './components/PersonSettings';
@@ -27,28 +28,7 @@ const RoutedPerson = withRouter(Person);
 
 class App extends Component {
 
-  getCookie(cname) {
-    var name = cname + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for(var i = 0; i <ca.length; i++) {
-      var c = ca[i];
-      while (c.charAt(0) === ' ') {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) === 0) {
-        return c.substring(name.length, c.length);
-      }
-    }
-    return "";
-  }
-
   componentDidMount(){
-    //var foundBaseurl = window.location.href.split(":")[0]+"://" + window.location.host.split(":")[0]+":8082/"
-    var foundBaseurl = 'https://rqfapp.ch/api/'
-    console.log('baseurl',foundBaseurl)
-    console.log('base path',import.meta.env.BASE_URL)
-    this.props.dispatch({type:"UPDATE_CONFIG",config:{baseurl:foundBaseurl}})
     if(this.props.person!=null){
       document.title = this.props.person.nickname
     } else {
@@ -80,15 +60,16 @@ class App extends Component {
           <div className="App">
             <Navbar/>
             <Routes>
-              <Route path='/' element={<RoutedHome/>}/>
+              {/* the keys remount the guard, so the session is checked on every route change */}
+              <Route path='/' element={<RequireAuth key="home"><RoutedHome/></RequireAuth>}/>
               <Route path='/login' element={<RoutedLogin/>}/>
               <Route path='/logout' element={<RoutedLogout/>}/>
-              <Route path="/post/:post_id" element={<RoutedPost/>}/>
-              <Route path="/person/:person_id" element={<RoutedPerson/>}/>
-              <Route path='/settings' element={<Settings/>}/>
-              <Route path='/usersettings' element={<UserSettings/>}/>
-              <Route path='/personsettings' element={<PersonSettings/>}/>
-              <Route path='/groupsettings' element={<GroupSettings/>}/>
+              <Route path="/post/:post_id" element={<RequireAuth key="post"><RoutedPost/></RequireAuth>}/>
+              <Route path="/person/:person_id" element={<RequireAuth key="person"><RoutedPerson/></RequireAuth>}/>
+              <Route path='/settings' element={<RequireAuth key="settings"><Settings/></RequireAuth>}/>
+              <Route path='/usersettings' element={<RequireAuth key="usersettings"><UserSettings/></RequireAuth>}/>
+              <Route path='/personsettings' element={<RequireAuth key="personsettings"><PersonSettings/></RequireAuth>}/>
+              <Route path='/groupsettings' element={<RequireAuth key="groupsettings"><GroupSettings/></RequireAuth>}/>
             </Routes>
           </div>
         </BrowserRouter>

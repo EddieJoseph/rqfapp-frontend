@@ -1,7 +1,6 @@
+import {baseurl} from '../config';
 
-
-const configReducer = (state = {baseurl:'https://rqfapp.ch/api/'}, action) => {
-//const configReducer = (state = {baseurl:"https://dummy:8082/"}, action) => {
+const configReducer = (state = {baseurl}, action) => {
     switch(action.type) {
         case "UPDATE_CONFIG":
             return {...state, ...action.config};

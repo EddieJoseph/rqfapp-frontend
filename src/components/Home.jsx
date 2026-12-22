@@ -2,7 +2,7 @@ import React,{Component} from 'react';
 import PersonTile from './PersonTile'
 import LoadingAnimation from './LoadingAnimation'
 import {connect} from 'react-redux';
-import { loadUserFromCookie, catchNetworkError} from '../actions/authentication';
+import { catchNetworkError} from '../actions/authentication';
 import {getPeople} from '../actions/person'
 import {getStructure} from '../actions/checkbox'
 import {getBlocks} from '../actions/block'
@@ -18,15 +18,9 @@ class Home extends Component{
     }
 
     componentDidMount(){
-        if(this.props.token===null||this.props.user===null) {
-            loadUserFromCookie(this.props.baseurl, ()=>{this.props.history.push("/login")})
-        } else {
-            //if(this.props.posts.length===0||this.props.structure.length===0) {
-            getPeople(this.props.baseurl, this.props.token, catchNetworkError)
-            getStructure(this.props.baseurl, this.props.token, catchNetworkError)
-            getBlocks(this.props.baseurl, this.props.token, catchNetworkError)
-            //}
-       }
+        getPeople(this.props.baseurl, this.props.token, catchNetworkError)
+        getStructure(this.props.baseurl, this.props.token, catchNetworkError)
+        getBlocks(this.props.baseurl, this.props.token, catchNetworkError)
     }
 
     componentDidUpdate(prevProps) {

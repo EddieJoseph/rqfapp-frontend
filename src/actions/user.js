@@ -3,7 +3,7 @@ import {store} from '../store'
 
 export function loadUser(baseurl, token, errorHandling){
     const authentification={Authorization:token}
-    axios.get(baseurl + 'user/',{headers:authentification})
+    return axios.get(baseurl + 'user/',{headers:authentification})
     .then((response)=>{
         store.dispatch(setUser(response.data))
     }).catch(error=>{

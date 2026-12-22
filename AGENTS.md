@@ -5,7 +5,7 @@ Qualitool is the React frontend for assessing participants of Scout (Pfadi) trai
 ## Project facts
 
 - Vite (`vite.config.mjs`, base path `/app/`, output `build/`), React 16, Redux, React Router v5, Materialize. Files with JSX use the `.jsx` extension. Sources are in `src/` (`actions/`, `components/`, `reducers/`). Live updates are done by polling the backend every 5 seconds (no WebSocket).
-- The backend URL is set in `src/reducers/config.js` (`baseurl`). Locally the backend listens on `http://localhost:8082/`, in production the app talks to `https://rqfapp.ch/api/`. Don't commit a changed `baseurl` unless asked.
+- The backend URL and the Pocket ID client follow the Vite mode and are set in `src/config.js`, not edited by hand: `npm start` uses `http://localhost:8082/` with the client `rqfapp-dev`, the production build uses `https://rqfapp.ch/api/` with the client `rqfapp`. The local backend needs `OIDC_CLIENT_ID=64cd28f0-9231-47bc-a0a8-ded672d8fd31`. The dev server port 3000 is strict, because the redirect URI is registered for it.
 - The backend JSON uses German or odd field names (`positiv`, `negativ`, `stared`, ...) and wraps polled data in `Versionized<E>` (`data` and `versionNr`). Keep them as they are. If you need to know the exact shape, read the controllers and DTOs in `../rqfapp-backend/src/main/java/` or, with the backend running in its `dev` profile, `http://localhost:8082/v3/api-docs`.
 - `../rqfapp-backend` is **read-only** for you. Cross-repo changes (a renamed field, a new endpoint) are made in each repository in its own session. Say what has to change on the other side.
 - Node 26 is used in the Docker build. There are currently no tests in `src/`.

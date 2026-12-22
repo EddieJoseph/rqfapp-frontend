@@ -1,86 +1,78 @@
 import React, { Component } from 'react';
-import {login, loadUserFromCookie, logout} from '../actions/authentication'
-import {loadUser, setUser} from '../actions/user'
-import {connect} from 'react-redux';
+import {userManager, startLogin, markLogin, clearLoginMarker} from '../actions/authentication'
+import LoadingAnimation from './LoadingAnimation'
+
+let callbackPromise = null
 
 class Login extends Component{
 state={
-    username:"",
-    password:""
-}
-
-handleChangeUsername=(e)=>{
-    this.setState({username:e.target.value})
-}
-
-handleChangePassword=(e)=>{
-    this.setState({password:e.target.value})
-}
-
-handleSubmit=(e)=>{
-    e.preventDefault()
-
-    login(this.props.baseurl, this.state.username, this.state.password, (error) =>{
-        console.log(error)
-        if(error.response===undefined){
-            console.log(error)
-            alert("Ein Fehler ist aufgetreten. \nDetails: "+error.message)
-        }else
-        if(error.response.status===401){
-            alert("Benutzername oder Passwort falsch.")
-        }else
-        if(error.response.status===404){
-            alert("Der Server ist nicht erreichbar.")
-        }else
-        if(error.response.status===500){
-            alert("Auf dem Server ist ein Fehler aufgetreten.")
-        }else{
-
-            alert("Ein umbekannter Fehler ist aufgetreten.")
-        }
-    })
+    error:null
 }
 
 componentDidMount(){
-    this.props.resetUser()
-    loadUserFromCookie(this.props.baseurl,()=>{})
+    const params = new URLSearchParams(this.props.location.search)
+    if(params.has("error")){
+        this.setState({error:params.get("error")})
+    } else if(params.has("code") && params.has("state")){
+        this.handleCallback()
+    } else {
+        userManager.getUser().then(user=>{
+            if(user!==null && !user.expired){
+                this.props.history.push('/')
+            } else {
+                startLogin('/')
+            }
+        })
+    }
 }
 
-componentDidUpdate(lastProps){
-    if(this.props.token!==null&&this.props.user===null) {
-        loadUser(this.props.baseurl, this.props.token, ()=>{})
+handleCallback(){
+    if(callbackPromise===null){
+        callbackPromise = userManager.signinRedirectCallback()
     }
-    if(this.props.user!==null) {
-        this.props.history.push('/')
+    callbackPromise.then(user=>{
+        markLogin()
+        const returnTo = user.state && user.state.returnTo ? user.state.returnTo : '/'
+        this.props.history.push(returnTo)
+    }).catch(error=>{
+        console.log(error)
+        this.setState({error:"callback"})
+    })
+}
+
+handleRetry=()=>{
+    clearLoginMarker()
+    startLogin('/')
+}
+
+errorText(){
+    if(this.state.error==="rejected"){
+        return "Der Server hat die Anmeldung abgelehnt."
     }
+    if(this.state.error==="access_denied"){
+        return "Der Zugriff wurde verweigert."
+    }
+    return "Die Anmeldung ist fehlgeschlagen."
 }
 
 render(){
-    return (
-        <div>
-            <div className="container">
-                <h4 className="center">Login</h4>
-                <form onSubmit={this.handleSubmit} autoComplete="off">
-                <input type="text" placeholder="Benutzername" onChange={this.handleChangeUsername} value={this.state.username}/>
-                <input type="password" placeholder="Passwort" onChange={this.handleChangePassword} value={this.state.password}/>
-                <button className="waves-effect waves-light btn">Submit</button>
-                </form>
+    if(this.state.error!==null){
+        return (
+            <div>
+                <div className="container">
+                    <h4 className="center">Login</h4>
+                    <p>{this.errorText()}</p>
+                    <button className="waves-effect waves-light btn" onClick={this.handleRetry}>Erneut anmelden</button>
+                </div>
             </div>
+        )
+    }
+    return (
+        <div className="fullScreen-preloader">
+            <LoadingAnimation text={"Anmeldung läuft..."}/>
         </div>
     )
 }
-
-
-}
-const mapStateToProps = state => {
-    return {baseurl: state.config.baseurl, token : state.userData.token, user: state.userData.user}
 }
 
-const mapDispatchToProps = (dispatch) => {
-    return {
-    resetUser: () => dispatch(setUser(null)),
-    resetTOken: () => dispatch(logout())
-    }
-  }
-
-export default  connect(mapStateToProps, mapDispatchToProps)(Login)
+export default Login

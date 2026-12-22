@@ -1,36 +1,26 @@
 import axios from 'axios';
-import {loadUser} from './user';
+import {UserManager, WebStorageStateStore} from 'oidc-client-ts';
 import {store} from '../store'
+import {authority, clientId, baseurl} from '../config'
+import {installInterceptors} from './http'
 
-export function getCookie(cname) {
-    var name = cname + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for(var i = 0; i <ca.length; i++) {
-      var c = ca[i];
-      while (c.charAt(0) === ' ') {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) === 0) {
-        return c.substring(name.length, c.length);
-      }
-    }
-    return "";
-  }
+const appUrl = (path) => window.location.origin + import.meta.env.BASE_URL + path
+const LOGIN_MARKER = 'loginAt'
 
-export function login(baseurl, username, password, errorHandling){
-    var data={username:username,password:password}
-    console.log(baseurl,'authenticate')
-    return axios.post(baseurl+'authenticate',data)
-    .then((response) => {
-        store.dispatch(setToken(response.data.token))
-    }).catch((error)=>{errorHandling(error)})
-}
+document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/"
+
+export const userManager = new UserManager({
+    authority: authority,
+    client_id: clientId,
+    redirect_uri: appUrl('login'),
+    post_logout_redirect_uri: appUrl('logout'),
+    response_type: 'code',
+    scope: 'openid email profile',
+    automaticSilentRenew: true,
+    userStore: new WebStorageStateStore({store: window.localStorage}),
+})
 
 export function setToken(token){
-    var now = new Date();
-    now.setTime(now.getTime() + 1 * 3600 * 1000 / 2);
-    document.cookie = "token=" + token + ";path=/;"
     return {
         type:"SET_TOKEN",
         token:token
@@ -38,47 +28,64 @@ export function setToken(token){
 }
 
 export function logout(){
-    document.cookie = "token=none;path=/;";
     return {
         type:"LOGOUT",
         token:null
     }
 }
 
-export function loadUserFromCookie(baseurl, errorHandling) {
-    if(getCookie("token")!==""){
-        let token = getCookie("token")
-        store.dispatch(setToken(token))
-        loadUser(baseurl, token, errorHandling)
-    } else {
-        console.log("failed cookie loading")
-        errorHandling()
-    }
-
+export function bearer(user){
+    return "Bearer " + user.access_token
 }
+
+userManager.events.addUserLoaded((user) => {
+    store.dispatch(setToken(bearer(user)))
+})
+
+userManager.events.addUserUnloaded(() => {
+    store.dispatch(setToken(null))
+    store.dispatch({type:"SET_USER", user:null})
+})
+
+userManager.events.addSilentRenewError((error) => {
+    console.log("silent renew failed", error)
+})
+
+export function currentPath() {
+    const base = import.meta.env.BASE_URL
+    return '/' + window.location.pathname.slice(base.length) + window.location.search
+}
+
+export function startLogin(returnTo) {
+    return userManager.signinRedirect({state: {returnTo: returnTo === undefined ? currentPath() : returnTo}})
+}
+
+export function markLogin() {
+    window.sessionStorage.setItem(LOGIN_MARKER, String(Date.now()))
+}
+
+export function clearLoginMarker() {
+    window.sessionStorage.removeItem(LOGIN_MARKER)
+}
+
+function getLoginAt() {
+    const value = window.sessionStorage.getItem(LOGIN_MARKER)
+    return value === null ? null : Number(value)
+}
+
+installInterceptors(axios, {
+    baseurl: baseurl,
+    getAuthHeader: () => store.getState().userData.token,
+    renew: () => userManager.signinSilent(),
+    startLogin: () => startLogin(),
+    onRejected: () => {window.location.href = import.meta.env.BASE_URL + 'login?error=rejected'},
+    getLoginAt: getLoginAt,
+})
 
 export function catchNetworkError(error) {
     console.log(error.response)
     console.log("catch network error called")
-    //window.location.href = "/logout"
-        //console.log(error)
-        if(error.response===undefined){
-            console.log(error)
-            //alert("Ein Fehler ist aufgetreten. \nDetails: "+error.message)
-        }else
-        if(error.response.status===401){
-            store.dispatch(logout())
-            console.log("Sitzung abgelaufen")
-            window.location.href = "/app/logout"
-            //alert("Benutzername oder Passwort falsch.")
-        }else
-        if(error.response.status===404){
-            //alert("Der Server ist nicht erreichbar.")
-        }else
-        if(error.response.status===500){
-            //alert("Auf dem Server ist ein Fehler aufgetreten.")
-        }else{
-            //alert("Ein umbekannter Fehler ist aufgetreten.")
-        }
-        
+    if(error.response===undefined){
+        console.log(error)
+    }
 }

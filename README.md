@@ -2,11 +2,20 @@
 
 The app is built with [Vite](https://vite.dev/). Run these in the project directory:
 
-- `npm start` starts the dev server at [http://localhost:3000/app/](http://localhost:3000/app/). It doesn't open a browser, and the page reloads when you edit a file.
+- `npm start` starts the dev server at [http://localhost:3000/app/](http://localhost:3000/app/). It doesn't open a browser, and the page reloads when you edit a file. The port is fixed (`strictPort`): if 3000 is taken, the dev server fails instead of moving to another port, because the login redirect URI registered for `rqfapp-dev` uses port 3000.
 - `npm run build` builds the app for production into `build/` (assets under `build/static/`, served under `/app`).
-- `npm test` runs the tests once with Vitest and exits (there are no tests yet).
+- `npm test` runs the tests once with Vitest and exits.
 - `npx --no-install eslint src` lints the sources with ESLint 9 (`eslint.config.mjs`).
-- `npm run preview` serves the production build from `build/` locally.
+- `npm run preview` serves the production build from `build/` locally. It can't log in: it uses the production client `rqfapp` on `localhost:4173`, and that address isn't registered in Pocket ID.
+
+## Login
+
+Leaders log in with a redirect to Pocket ID (`https://login.eddjos.ch`, OpenID Connect code flow with PKCE, library `oidc-client-ts`). The client and the backend URL follow the Vite mode (`src/config.js`):
+
+- `npm start`: client `rqfapp-dev` and backend `http://localhost:8082/`. Start the local backend with `OIDC_CLIENT_ID=64cd28f0-9231-47bc-a0a8-ded672d8fd31`.
+- Production build: client `rqfapp` and backend `https://rqfapp.ch/api/`.
+
+Opening any page except `/login` and `/logout` without a session starts the Pocket ID login and returns to that page. The access token is renewed in the background with the refresh token and sent as `Authorization: Bearer <access_token>`. Tokens are kept in `localStorage`. Leaders are managed in Pocket ID, not in this app.
 
 ## Build and release
 
