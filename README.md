@@ -21,10 +21,29 @@ Opening any page except `/login` and `/logout` without a session starts the Pock
 
 ### Image
 
-The container image is built with `docker build .` from the `Dockerfile`. The build stage runs on Node 26 (`node:26-alpine`) and the runtime stage is `nginx:1.30-alpine` (the current stable nginx line). The tag is pinned to a minor version: it picks up patch releases when the image is rebuilt, and moving to a new minor version is a deliberate change in the `Dockerfile`. The production build of the app (`npm run build`) runs inside the image build.
+The container image is built with `docker build .` from the `Dockerfile`. The build stage runs on Node 26 (`node:26-alpine`) and the runtime stage is `nginx/nginx-unprivileged:1.30-alpine` (the current stable nginx line). The tag is pinned to a minor version: it picks up patch releases when the image is rebuilt, and moving to a new minor version is a deliberate change in the `Dockerfile`. The production build of the app (`npm run build`) runs inside the image build.
 
 - Dependencies are installed with `npm ci`, exactly as recorded in `package-lock.json`. The build fails if the lockfile doesn't match `package.json`. After changing dependencies, check `npm ci --dry-run` before you commit.
 - The build writes `build/` (assets under `/app/static/`, the app is served under `/app`).
+- The container listens on port 8080 (IPv4 and IPv6) and runs as the non-root user with UID 101.
+- It works with a read-only root filesystem if `/tmp` is writable. To try it locally: `docker run --read-only --tmpfs /tmp -p 8080:8080 <image>`. The startup message that `default.conf` can't be modified is expected.
+
+The image alone doesn't make the filesystem read-only. A deployment needs port 8080 (container port and Service `targetPort`) and these settings:
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  readOnlyRootFilesystem: true
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+volumes:
+  - name: tmp
+    emptyDir: {}
+```
+
+`securityContext` and `volumeMounts` belong to the container, `volumes` to the pod.
 
 ### CI (`.github/workflows/ci.yml`)
 
