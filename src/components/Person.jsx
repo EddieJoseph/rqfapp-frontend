@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PersonInfo from './PersonInfo';
 import Checkbox from './Checkbox';
+import LoadingAnimation from './LoadingAnimation';
 import {connect} from 'react-redux';
 import {setCurrentPerson} from '../actions/person'
 import {getPersonalCheckboxes,setPersonalCheckboxes,getCheckboxUpdates} from '../actions/checkbox'
@@ -16,6 +17,39 @@ import {getStructure} from '../actions/checkbox'
 
 class _Person extends Component{
 
+    state={
+        loadFailed:false,
+        loading:true
+    }
+
+    peopleRequest=null
+
+    loadMissing=()=>{
+        const {baseurl, token, person, structure, options} = this.props
+        if(person==null){
+            this.loadPeople()
+        }
+        if(structure.length===0){
+            getStructure(baseurl, token, catchNetworkError)
+        }
+        if(options.length===0){
+            getBlocks(baseurl, token, catchNetworkError)
+        }
+    }
+
+    loadPeople=()=>{
+        this.setState({loading:true, loadFailed:false})
+        const request = getPeople(this.props.baseurl, this.props.token, catchNetworkError)
+        this.peopleRequest = request
+        // only the latest request counts, and none after unmounting
+        const finish = (loadFailed)=>{
+            if(this.peopleRequest===request){
+                this.setState({loading:false, loadFailed})
+            }
+        }
+        request.then(()=>finish(false), ()=>finish(true))
+    }
+
     handleLinkClicked=(id)=>{
         this.props.history.push("/person/"+id)
     }
@@ -24,6 +58,7 @@ class _Person extends Component{
         this.props.setCurrent(Number(this.props.match.params.person_id))
         getPersonalCheckboxes(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
         getComments(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
+        this.loadMissing()
         this.setupRefresh()
     }
 
@@ -70,19 +105,19 @@ class _Person extends Component{
             this.props.setCurrent(Number(this.props.match.params.person_id))
             getPersonalCheckboxes(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
             getComments(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
-            getPeople(this.props.baseurl, this.props.token, catchNetworkError)
-            getStructure(this.props.baseurl, this.props.token, catchNetworkError)
-            getBlocks(this.props.baseurl, this.props.token, catchNetworkError)
+            this.loadMissing()
         }else if(this.props.match.params.person_id!==prevProps.match.params.person_id){
             this.props.setCurrent(Number(this.props.match.params.person_id))
             this.props.resetComments()
             this.props.resetCheckboxes()
             getPersonalCheckboxes(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
             getComments(this.props.baseurl, this.props.token, this.props.match.params.person_id, catchNetworkError)
+            this.loadMissing()
         }
     }
 
     componentWillUnmount() {
+        this.peopleRequest=null
         this.props.setCurrent(null)
         this.cancleRefresh()
     }
@@ -98,7 +133,14 @@ class _Person extends Component{
             })
         }
         if(person==null){
-            return null;
+            if(this.state.loading){
+                return <LoadingAnimation text={"Person wird geladen..."}/>
+            }
+            return (
+                <div className="container center">
+                    <p>{this.state.loadFailed?"Person konnte nicht geladen werden.":"Person nicht gefunden."}</p>
+                </div>
+            )
         }
         return (
             <div className="container">

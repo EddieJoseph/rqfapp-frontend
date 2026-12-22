@@ -3,8 +3,8 @@ import {store} from '../store'
 
 export function getPeople(baseurl, token, errorHandling) {
     const authentification={Authorization:token}
-    axios.get(baseurl+'person/', {headers:authentification})
-    .then((response)=>{
+    const request = axios.get(baseurl+'person/', {headers:authentification})
+    request.then((response)=>{
         store.dispatch(setPeople(response.data))
         for (var p in response.data){
             getImageForPerson(baseurl, token, response.data[p])
@@ -14,6 +14,7 @@ export function getPeople(baseurl, token, errorHandling) {
             errorHandling(error)
         }
     })
+    return request
 }
 
 export function getPerson(baseurl, token, personId, errorHandling) {
